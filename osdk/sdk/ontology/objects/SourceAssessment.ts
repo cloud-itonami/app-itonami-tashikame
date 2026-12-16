@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Claim } from './Claim.js';
-import type { Verdict } from './Verdict.js';
+import type { GovernorRule } from './GovernorRule.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,49 +18,46 @@ import type {
 
 export namespace SourceAssessment {
   export type PropertyKeys =
-    | 'assessedAt'
-    | 'assessmentId'
-    | 'citedSources'
-    | 'claimId'
+    | 'assessmentTimestamp'
+    | 'canonicalTargetId'
+    | 'citationCount'
     | 'confidenceScore'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
+    | 'llmModelId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly claim: $SingleLinkAccessor<Claim>;
-    readonly verdicts: Verdict.ObjectSet;
+    readonly assessedClaim: $SingleLinkAccessor<Claim>;
+    readonly governingRules: GovernorRule.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssessedAt'
+     *   display name: 'AssessmentTimestamp'
      */
-    readonly assessedAt: $PropType['timestamp'] | undefined;
+    readonly assessmentTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AssessmentId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assessmentId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CitedSources'
+     *   display name: 'CitationCount'
      */
-    readonly citedSources: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ClaimId'
-     */
-    readonly claimId: $PropType['string'] | undefined;
+    readonly citationCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -82,6 +79,12 @@ export namespace SourceAssessment {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -97,6 +100,24 @@ export namespace SourceAssessment {
      *   display name: 'IsVerified'
      */
     readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LlmModelId'
+     */
+    readonly llmModelId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +151,16 @@ export interface SourceAssessment extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SourceAssessment';
-  primaryKeyApiName: 'assessmentId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SourceAssessment.ObjectSet;
     props: SourceAssessment.Props;
     linksType: SourceAssessment.Links;
     strictProps: SourceAssessment.StrictProps;
-    requiredProps: 'assessmentId';
+    requiredProps: 'entityId';
     apiName: 'SourceAssessment';
-    description: 'An assessment of a claim against primary sources, produced by the advisor module.';
+    description: 'An assessment of primary sources against a claim, producing a confidence score and citation references.';
     displayName: 'Source Assessment';
     icon: {
       type: 'blueprint';
@@ -148,43 +169,37 @@ export interface SourceAssessment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      claim: $ObjectMetadata.Link<Claim, false>;
-      verdicts: $ObjectMetadata.Link<Verdict, true>;
+      assessedClaim: $ObjectMetadata.Link<Claim, false>;
+      governingRules: $ObjectMetadata.Link<GovernorRule, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'assessmentId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AssessedAt'
+       *   display name: 'AssessmentTimestamp'
        */
-      assessedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      assessmentTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AssessmentId'
+       *   display name: 'CanonicalTargetId'
        */
-      assessmentId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CitedSources'
+       *   display name: 'CitationCount'
        */
-      citedSources: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ClaimId'
-       */
-      claimId: $PropertyDef<'string', 'nullable', 'single'>;
+      citationCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,6 +221,12 @@ export interface SourceAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -224,6 +245,24 @@ export interface SourceAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'LlmModelId'
+       */
+      llmModelId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -236,7 +275,7 @@ export interface SourceAssessment extends $ObjectTypeDefinition {
     };
     rid: 'ri.SourceAssessment';
     status: 'ACTIVE';
-    titleProperty: 'assessmentId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +285,7 @@ export const SourceAssessment = {
   type: 'object',
   apiName: 'SourceAssessment',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'assessmentId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SourceAssessment',

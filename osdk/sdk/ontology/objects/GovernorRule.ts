@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { SourceAssessment } from './SourceAssessment.js';
 import type { PublicationPhase } from './PublicationPhase.js';
-import type { Claim } from './Claim.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +18,32 @@ import type {
 
 export namespace GovernorRule {
   export type PropertyKeys =
-    | 'claimId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnforced'
-    | 'lastEvaluatedAt'
-    | 'phaseId'
-    | 'ruleExpression'
-    | 'ruleId'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'ruleName'
+    | 'ruleType'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'violationCount';
+    | 'validationDigest';
 
   export interface Links {
-    readonly claim: $SingleLinkAccessor<Claim>;
-    readonly phase: $SingleLinkAccessor<PublicationPhase>;
+    readonly enforcedPhase: $SingleLinkAccessor<PublicationPhase>;
+    readonly governedAssessment: $SingleLinkAccessor<SourceAssessment>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClaimId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly claimId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,6 +59,12 @@ export namespace GovernorRule {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -71,33 +77,33 @@ export namespace GovernorRule {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnforced'
+     *   display name: 'IsActive'
      */
-    readonly isEnforced: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastEvaluatedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastEvaluatedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly phaseId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleExpression'
+     *   display name: 'RuleName'
      */
-    readonly ruleExpression: $PropType['string'] | undefined;
+    readonly ruleName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleId'
+     *   display name: 'RuleType'
      */
-    readonly ruleId: $PropType['string'];
+    readonly ruleType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,12 +116,6 @@ export namespace GovernorRule {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ViolationCount'
-     */
-    readonly violationCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,16 +137,16 @@ export interface GovernorRule extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'GovernorRule';
-  primaryKeyApiName: 'ruleId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: GovernorRule.ObjectSet;
     props: GovernorRule.Props;
     linksType: GovernorRule.Links;
     strictProps: GovernorRule.StrictProps;
-    requiredProps: 'ruleId';
+    requiredProps: 'entityId';
     apiName: 'GovernorRule';
-    description: 'A governance rule enforced by the governor module to gate publication and enforce trust boundaries.';
+    description: 'A governance rule enforced by the governor module to gate publication phases and egress permissions.';
     displayName: 'Governor Rule';
     icon: {
       type: 'blueprint';
@@ -155,25 +155,25 @@ export interface GovernorRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      claim: $ObjectMetadata.Link<Claim, false>;
-      phase: $ObjectMetadata.Link<PublicationPhase, false>;
+      enforcedPhase: $ObjectMetadata.Link<PublicationPhase, false>;
+      governedAssessment: $ObjectMetadata.Link<SourceAssessment, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'ruleId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ClaimId'
+       *   display name: 'CanonicalTargetId'
        */
-      claimId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,6 +189,12 @@ export interface GovernorRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -201,33 +207,33 @@ export interface GovernorRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnforced'
+       *   display name: 'IsActive'
        */
-      isEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastEvaluatedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastEvaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseId'
+       *   display name: 'RepositoryAnchorId'
        */
-      phaseId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleExpression'
+       *   display name: 'RuleName'
        */
-      ruleExpression: $PropertyDef<'string', 'nullable', 'single'>;
+      ruleName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleId'
+       *   display name: 'RuleType'
        */
-      ruleId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ruleType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,16 +246,10 @@ export interface GovernorRule extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ViolationCount'
-       */
-      violationCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.GovernorRule';
     status: 'ACTIVE';
-    titleProperty: 'ruleId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +259,7 @@ export const GovernorRule = {
   type: 'object',
   apiName: 'GovernorRule',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'ruleId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.GovernorRule',

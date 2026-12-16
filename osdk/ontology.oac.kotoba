@@ -6,103 +6,122 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-tashikame")
   (:iri-base "https://itonami.cloud/ns/tashikame-fact-check#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :tashikame-fact-check/Claim
     (:extends [:kotoba/Resource])
-    (:implements [:tashikame-fact-check/DomainGovernedArtifact])
-    (:primary-key :tashikame-fact-check/claimId)
-    (:required [:tashikame-fact-check/claimId :tashikame-fact-check/claimText :tashikame-fact-check/sourceChannel :tashikame-fact-check/ingestedAt :tashikame-fact-check/isActive])
-    (:invariant "Every claim must carry a sourceChannel and ingestedAt timestamp before entering assessment.")
-    (:meaning "Ingests factual assertions from kawaraban news mirror and ATProto mentions into the assessment queue."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :tashikame-fact-check/entityId)
+    (:required [:tashikame-fact-check/entityId :tashikame-fact-check/claimText :tashikame-fact-check/sourceChannel :tashikame-fact-check/ingestedAt :tashikame-fact-check/atprotoUri :tashikame-fact-check/kawarabanId :tashikame-fact-check/isActive])
+    (:invariant "A Claim must have exactly one sourceChannel (kawaraban or atproto-mention) and must not be re-ingested.")
+    (:meaning "Ingests factual assertions from kawaraban news mirror and ATProto mentions into the Claim objectType."))
 
   (class :tashikame-fact-check/SourceAssessment
     (:extends [:kotoba/Resource])
-    (:implements [:tashikame-fact-check/DomainGovernedArtifact])
-    (:primary-key :tashikame-fact-check/assessmentId)
-    (:required [:tashikame-fact-check/assessmentId :tashikame-fact-check/confidenceScore :tashikame-fact-check/citedSources :tashikame-fact-check/assessedAt :tashikame-fact-check/isVerified :tashikame-fact-check/claimId])
-    (:invariant "An assessment must have confidenceScore in [0.0, 1.0] and at least one citedSource before verdict generation.")
-    (:meaning "Evaluates claims against primary sources using langchain.model on Murakumo and produces confidence-scored assessments."))
-
-  (class :tashikame-fact-check/Verdict
-    (:extends [:kotoba/Resource])
-    (:implements [:tashikame-fact-check/DomainGovernedArtifact])
-    (:primary-key :tashikame-fact-check/verdictId)
-    (:required [:tashikame-fact-check/verdictId :tashikame-fact-check/verdictLabel :tashikame-fact-check/publishedAt :tashikame-fact-check/aozoraRecordUri :tashikame-fact-check/didSubject :tashikame-fact-check/assessmentId])
-    (:invariant "A verdict must carry a valid didSubject and aozoraRecordUri before being marked published.")
-    (:meaning "Publishes citation-grounded verdicts to app-aozora collection com.etzhayyim.apps.tashikame.factCheck via ATProto."))
-
-  (class :tashikame-fact-check/PublicationPhase
-    (:extends [:kotoba/Resource])
-    (:implements [:tashikame-fact-check/DomainGovernedArtifact])
-    (:primary-key :tashikame-fact-check/phaseId)
-    (:required [:tashikame-fact-check/phaseId :tashikame-fact-check/phaseName :tashikame-fact-check/startedAt :tashikame-fact-check/isComplete :tashikame-fact-check/retryCount :tashikame-fact-check/verdictId])
-    (:invariant "No phase may advance to isComplete=true unless all associated governorRules are isEnforced and have zero active violations.")
-    (:meaning "Enforces trust boundaries and publication gates across the pipeline phases using kotoba governor rules."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :tashikame-fact-check/entityId)
+    (:required [:tashikame-fact-check/entityId :tashikame-fact-check/confidenceScore :tashikame-fact-check/citationCount :tashikame-fact-check/assessmentTimestamp :tashikame-fact-check/llmModelId :tashikame-fact-check/isVerified])
+    (:invariant "A SourceAssessment confidenceScore must be in [0.0, 1.0] and citationCount must be >= 0.")
+    (:meaning "Evaluates primary sources against a Claim using langchain.model on Murakumo to produce a SourceAssessment."))
 
   (class :tashikame-fact-check/GovernorRule
     (:extends [:kotoba/Resource])
-    (:implements [:tashikame-fact-check/DomainGovernedArtifact])
-    (:primary-key :tashikame-fact-check/ruleId)
-    (:required [:tashikame-fact-check/ruleId :tashikame-fact-check/ruleExpression :tashikame-fact-check/isEnforced :tashikame-fact-check/lastEvaluatedAt :tashikame-fact-check/violationCount :tashikame-fact-check/phaseId :tashikame-fact-check/claimId])
-    (:invariant "Every persisted record must have a non-null primaryKey and all required properties populated.")
-    (:meaning "Persists claim, assessment, verdict, and phase records to the kotoba store with journal-backed durability."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :tashikame-fact-check/entityId)
+    (:required [:tashikame-fact-check/entityId :tashikame-fact-check/ruleName :tashikame-fact-check/ruleType :tashikame-fact-check/isActive])
+    (:invariant "No PublicationPhase may advance to published unless all governing GovernorRules have isActive=true and egressPermitted=true.")
+    (:meaning "Enforces GovernorRule constraints on phase transitions and egress permissions per Green-Cross ADR-2608130100."))
 
-  (relation :tashikame-fact-check/claimAssessment
+  (class :tashikame-fact-check/PublicationPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :tashikame-fact-check/entityId)
+    (:required [:tashikame-fact-check/entityId :tashikame-fact-check/phaseName :tashikame-fact-check/enteredAt :tashikame-fact-check/exitedAt :tashikame-fact-check/isCurrent :tashikame-fact-check/phaseOrder])
+    (:invariant "A Verdict must be linked to at least one SourceAssessment with isVerified=true before publication.")
+    (:meaning "Publishes citation-grounded verdicts to app-aozora collection com.etzhayyim.apps.tashikame.factCheck via ATProto."))
+
+  (class :tashikame-fact-check/Verdict
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :tashikame-fact-check/entityId)
+    (:required [:tashikame-fact-check/entityId :tashikame-fact-check/verdictLabel :tashikame-fact-check/publishedAt :tashikame-fact-check/aozoraCollectionUri :tashikame-fact-check/didRecord :tashikame-fact-check/crossActorDanjo])
+    (:invariant "Exactly one PublicationPhase with isCurrent=true may exist per verdict pipeline at any time.")
+    (:meaning "Manages the sequential lifecycle of PublicationPhase records from draft through published."))
+
+  (relation :tashikame-fact-check/claimAssessedBy
     (:from :tashikame-fact-check/Claim)
     (:to :tashikame-fact-check/SourceAssessment)
-    (:foreign-key :tashikame-fact-check/claimId))
+    (:foreign-key :tashikame-fact-check/entityId))
 
-  (relation :tashikame-fact-check/assessmentVerdict
+  (relation :tashikame-fact-check/assessmentGatedBy
     (:from :tashikame-fact-check/SourceAssessment)
-    (:to :tashikame-fact-check/Verdict)
-    (:foreign-key :tashikame-fact-check/assessmentId))
+    (:to :tashikame-fact-check/GovernorRule)
+    (:foreign-key :tashikame-fact-check/entityId))
 
-  (relation :tashikame-fact-check/verdictPhase
+  (relation :tashikame-fact-check/verdictInPhase
     (:from :tashikame-fact-check/Verdict)
     (:to :tashikame-fact-check/PublicationPhase)
-    (:foreign-key :tashikame-fact-check/verdictId))
+    (:foreign-key :tashikame-fact-check/entityId))
 
-  (relation :tashikame-fact-check/phaseGovernor
+  (relation :tashikame-fact-check/claimYieldsVerdict
+    (:from :tashikame-fact-check/Claim)
+    (:to :tashikame-fact-check/Verdict)
+    (:foreign-key :tashikame-fact-check/entityId))
+
+  (relation :tashikame-fact-check/phaseEnforcedBy
     (:from :tashikame-fact-check/PublicationPhase)
     (:to :tashikame-fact-check/GovernorRule)
-    (:foreign-key :tashikame-fact-check/phaseId))
+    (:foreign-key :tashikame-fact-check/entityId))
 
-  (relation :tashikame-fact-check/claimGovernor
+  (cross-relation :tashikame-fact-check/tashikameFactCheckToRepositoryAnchor
     (:from :tashikame-fact-check/Claim)
-    (:to :tashikame-fact-check/GovernorRule)
-    (:foreign-key :tashikame-fact-check/claimId))
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :tashikame-fact-check/repositoryAnchorId))
+
+  (cross-relation :tashikame-fact-check/tashikameFactCheckToCanonicalParent
+    (:from :tashikame-fact-check/Claim)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :tashikame-fact-check/canonicalTargetId))
 
   (action :tashikame-fact-check/ingest-claim
     (:target :tashikame-fact-check/Claim)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Ingest a new claim from kawaraban or ATProto mention into the assessment queue."))
+    (:meaning "Create a new Claim record from kawaraban or ATProto mention input, setting sourceChannel and ingestedAt."))
 
   (action :tashikame-fact-check/assess-claim-sources
     (:target :tashikame-fact-check/SourceAssessment)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Run the advisor module to assess a claim against primary sources and produce a confidence-scored assessment."))
-
-  (action :tashikame-fact-check/publish-verdict
-    (:target :tashikame-fact-check/Verdict)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Publish a citation-grounded verdict to app-aozora via com.atproto.repo.createRecord."))
-
-  (action :tashikame-fact-check/advance-publication-phase
-    (:target :tashikame-fact-check/PublicationPhase)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Advance the publication pipeline to the next phase after governor gate approval."))
+    (:meaning "Create a SourceAssessment linked to a Claim, invoking the advisor module to evaluate primary sources and produce a confidence score."))
 
   (action :tashikame-fact-check/enforce-governor-rule
     (:target :tashikame-fact-check/GovernorRule)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Evaluate a governor rule against the current pipeline state and record any violations."))
+    (:meaning "Toggle the isActive flag on a GovernorRule to gate or ungate a publication phase transition."))
+
+  (action :tashikame-fact-check/advance-publication-phase
+    (:target :tashikame-fact-check/PublicationPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Exit the current PublicationPhase and enter the next phase in sequence, subject to governor rule enforcement."))
+
+  (action :tashikame-fact-check/publish-verdict
+    (:target :tashikame-fact-check/Verdict)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a Verdict record and publish it to app-aozora via com.atproto.repo.createRecord, linking to the originating Claim and SourceAssessment."))
 
 )

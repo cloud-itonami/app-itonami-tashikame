@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-tashikame under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -85,19 +129,24 @@ export const objClaim = defineObject({
   displayName: "Claim",
   pluralDisplayName: "Claims",
   description: "A factual assertion ingested from kawaraban news mirror or an ATProto mention, awaiting assessment.",
-  primaryKeyPropertyApiName: "claimId",
-  titlePropertyApiName: "claimId",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    claimId: str(),
+    entityId: str(),
     claimText: str(),
     sourceChannel: str(),
     ingestedAt: ts(),
+    atprotoUri: str(),
+    kawarabanId: str(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,69 +156,24 @@ export const objSourceAssessment = defineObject({
   apiName: "SourceAssessment",
   displayName: "Source Assessment",
   pluralDisplayName: "Source Assessments",
-  description: "An assessment of a claim against primary sources, produced by the advisor module.",
-  primaryKeyPropertyApiName: "assessmentId",
-  titlePropertyApiName: "assessmentId",
+  description: "An assessment of primary sources against a claim, producing a confidence score and citation references.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    assessmentId: str(),
+    entityId: str(),
     confidenceScore: dbl(),
-    citedSources: str(),
-    assessedAt: ts(),
+    citationCount: int(),
+    assessmentTimestamp: ts(),
+    llmModelId: str(),
     isVerified: bool(),
-    claimId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objVerdict = defineObject({
-  apiName: "Verdict",
-  displayName: "Verdict",
-  pluralDisplayName: "Verdicts",
-  description: "A citation-grounded verdict record published to app-aozora collection com.etzhayyim.apps.tashikame.factCheck.",
-  primaryKeyPropertyApiName: "verdictId",
-  titlePropertyApiName: "verdictId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    verdictId: str(),
-    verdictLabel: str(),
-    publishedAt: ts(),
-    aozoraRecordUri: str(),
-    didSubject: str(),
-    assessmentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPublicationPhase = defineObject({
-  apiName: "PublicationPhase",
-  displayName: "Publication Phase",
-  pluralDisplayName: "Publication Phases",
-  description: "A phase in the tashikame publication pipeline tracked by the phase module.",
-  primaryKeyPropertyApiName: "phaseId",
-  titlePropertyApiName: "phaseId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    phaseId: str(),
-    phaseName: str(),
-    startedAt: ts(),
-    isComplete: bool(),
-    retryCount: int(),
-    verdictId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,54 +183,154 @@ export const objGovernorRule = defineObject({
   apiName: "GovernorRule",
   displayName: "Governor Rule",
   pluralDisplayName: "Governor Rules",
-  description: "A governance rule enforced by the governor module to gate publication and enforce trust boundaries.",
-  primaryKeyPropertyApiName: "ruleId",
-  titlePropertyApiName: "ruleId",
+  description: "A governance rule enforced by the governor module to gate publication phases and egress permissions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    ruleId: str(),
-    ruleExpression: str(),
-    isEnforced: bool(),
-    lastEvaluatedAt: ts(),
-    violationCount: int(),
-    phaseId: str(),
-    claimId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    ruleName: str(),
+    ruleType: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkClaimAssessment = defineLink({
-  apiName: "claimAssessment",
+export const objPublicationPhase = defineObject({
+  apiName: "PublicationPhase",
+  displayName: "Publication Phase",
+  pluralDisplayName: "Publication Phases",
+  description: "A phase in the publication pipeline governing the transition from draft to published verdict.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    phaseName: str(),
+    enteredAt: ts(),
+    exitedAt: ts(),
+    isCurrent: bool(),
+    phaseOrder: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objVerdict = defineObject({
+  apiName: "Verdict",
+  displayName: "Verdict",
+  pluralDisplayName: "Verdicts",
+  description: "A citation-grounded fact-check verdict published to app-aozora collection com.etzhayyim.apps.tashikame.factCheck.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    verdictLabel: str(),
+    publishedAt: ts(),
+    aozoraCollectionUri: str(),
+    didRecord: str(),
+    crossActorDanjo: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkClaimAssessedBy = defineLink({
+  apiName: "claimAssessedBy",
   one: {
     object: objClaim,
     metadata: {
-      apiName: "assessments",
-      displayName: "assessments",
-      pluralDisplayName: "assessments",
+      apiName: "sourceAssessments",
+      displayName: "sourceAssessments",
+      pluralDisplayName: "sourceAssessments",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSourceAssessment,
     metadata: {
-      apiName: "claim",
-      displayName: "claim",
-      pluralDisplayName: "claim",
+      apiName: "assessedClaim",
+      displayName: "assessedClaim",
+      pluralDisplayName: "assessedClaim",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "claimId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkAssessmentVerdict = defineLink({
-  apiName: "assessmentVerdict",
+export const linkAssessmentGatedBy = defineLink({
+  apiName: "assessmentGatedBy",
   one: {
     object: objSourceAssessment,
+    metadata: {
+      apiName: "governingRules",
+      displayName: "governingRules",
+      pluralDisplayName: "governingRules",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGovernorRule,
+    metadata: {
+      apiName: "governedAssessment",
+      displayName: "governedAssessment",
+      pluralDisplayName: "governedAssessment",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkVerdictInPhase = defineLink({
+  apiName: "verdictInPhase",
+  one: {
+    object: objVerdict,
+    metadata: {
+      apiName: "publicationPhases",
+      displayName: "publicationPhases",
+      pluralDisplayName: "publicationPhases",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPublicationPhase,
+    metadata: {
+      apiName: "phaseVerdict",
+      displayName: "phaseVerdict",
+      pluralDisplayName: "phaseVerdict",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkClaimYieldsVerdict = defineLink({
+  apiName: "claimYieldsVerdict",
+  one: {
+    object: objClaim,
     metadata: {
       apiName: "verdicts",
       displayName: "verdicts",
@@ -237,92 +341,92 @@ export const linkAssessmentVerdict = defineLink({
   toMany: {
     object: objVerdict,
     metadata: {
-      apiName: "assessment",
-      displayName: "assessment",
-      pluralDisplayName: "assessment",
+      apiName: "originatingClaim",
+      displayName: "originatingClaim",
+      pluralDisplayName: "originatingClaim",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "assessmentId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkVerdictPhase = defineLink({
-  apiName: "verdictPhase",
-  one: {
-    object: objVerdict,
-    metadata: {
-      apiName: "phases",
-      displayName: "phases",
-      pluralDisplayName: "phases",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objPublicationPhase,
-    metadata: {
-      apiName: "verdict",
-      displayName: "verdict",
-      pluralDisplayName: "verdict",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "verdictId",
-});
-
-export const linkPhaseGovernor = defineLink({
-  apiName: "phaseGovernor",
+export const linkPhaseEnforcedBy = defineLink({
+  apiName: "phaseEnforcedBy",
   one: {
     object: objPublicationPhase,
     metadata: {
-      apiName: "governorRules",
-      displayName: "governorRules",
-      pluralDisplayName: "governorRules",
+      apiName: "enforcingRules",
+      displayName: "enforcingRules",
+      pluralDisplayName: "enforcingRules",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objGovernorRule,
     metadata: {
-      apiName: "phase",
-      displayName: "phase",
-      pluralDisplayName: "phase",
+      apiName: "enforcedPhase",
+      displayName: "enforcedPhase",
+      pluralDisplayName: "enforcedPhase",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "phaseId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkClaimGovernor = defineLink({
-  apiName: "claimGovernor",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "tashikameFactCheckToRepositoryAnchor",
   one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "tashikameFactCheckGovernedRecords",
+      displayName: "tashikameFactCheckGovernedRecords",
+      pluralDisplayName: "tashikameFactCheckGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objClaim,
     metadata: {
-      apiName: "governorRules",
-      displayName: "governorRules",
-      pluralDisplayName: "governorRules",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "tashikameFactCheckToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "tashikameFactCheckDomainItems",
+      displayName: "tashikameFactCheckDomainItems",
+      pluralDisplayName: "tashikameFactCheckDomainItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGovernorRule,
+    object: objClaim,
     metadata: {
-      apiName: "claim",
-      displayName: "claim",
-      pluralDisplayName: "claim",
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "claimId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionIngestClaim = defineCreateObjectAction({
   objectType: objClaim,
   apiName: "ingest-claim",
   displayName: "Ingest Claim",
-  description: "Ingest a new claim from kawaraban or ATProto mention into the assessment queue.",
+  description: "Create a new Claim record from kawaraban or ATProto mention input, setting sourceChannel and ingestedAt.",
   status: "active",
   parameterConfiguration: {
-    claimId: reqStr(),
+    entityId: reqStr(),
     claimText: reqStr(),
     sourceChannel: reqStr(),
     ingestedAt: reqTs(),
@@ -338,51 +442,13 @@ export const actionAssessClaimSources = defineCreateObjectAction({
   objectType: objSourceAssessment,
   apiName: "assess-claim-sources",
   displayName: "Assess Claim Sources",
-  description: "Run the advisor module to assess a claim against primary sources and produce a confidence-scored assessment.",
+  description: "Create a SourceAssessment linked to a Claim, invoking the advisor module to evaluate primary sources and produce a confidence score.",
   status: "active",
   parameterConfiguration: {
-    assessmentId: reqStr(),
+    entityId: reqStr(),
     confidenceScore: reqDbl(),
-    citedSources: reqStr(),
-    assessedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPublishVerdict = defineCreateObjectAction({
-  objectType: objVerdict,
-  apiName: "publish-verdict",
-  displayName: "Publish Verdict",
-  description: "Publish a citation-grounded verdict to app-aozora via com.atproto.repo.createRecord.",
-  status: "active",
-  parameterConfiguration: {
-    verdictId: reqStr(),
-    verdictLabel: reqStr(),
-    publishedAt: reqTs(),
-    aozoraRecordUri: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAdvancePublicationPhase = defineCreateObjectAction({
-  objectType: objPublicationPhase,
-  apiName: "advance-publication-phase",
-  displayName: "Advance Publication Phase",
-  description: "Advance the publication pipeline to the next phase after governor gate approval.",
-  status: "active",
-  parameterConfiguration: {
-    phaseId: reqStr(),
-    phaseName: reqStr(),
-    startedAt: reqTs(),
-    isComplete: reqBool(),
+    citationCount: reqInt(),
+    assessmentTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -395,13 +461,51 @@ export const actionEnforceGovernorRule = defineCreateObjectAction({
   objectType: objGovernorRule,
   apiName: "enforce-governor-rule",
   displayName: "Enforce Governor Rule",
-  description: "Evaluate a governor rule against the current pipeline state and record any violations.",
+  description: "Toggle the isActive flag on a GovernorRule to gate or ungate a publication phase transition.",
   status: "active",
   parameterConfiguration: {
-    ruleId: reqStr(),
-    ruleExpression: reqStr(),
-    isEnforced: reqBool(),
-    lastEvaluatedAt: reqTs(),
+    entityId: reqStr(),
+    ruleName: reqStr(),
+    ruleType: reqStr(),
+    isActive: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAdvancePublicationPhase = defineCreateObjectAction({
+  objectType: objPublicationPhase,
+  apiName: "advance-publication-phase",
+  displayName: "Advance Publication Phase",
+  description: "Exit the current PublicationPhase and enter the next phase in sequence, subject to governor rule enforcement.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    phaseName: reqStr(),
+    enteredAt: reqTs(),
+    exitedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishVerdict = defineCreateObjectAction({
+  objectType: objVerdict,
+  apiName: "publish-verdict",
+  displayName: "Publish Verdict",
+  description: "Create a Verdict record and publish it to app-aozora via com.atproto.repo.createRecord, linking to the originating Claim and SourceAssessment.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    verdictLabel: reqStr(),
+    publishedAt: reqTs(),
+    aozoraCollectionUri: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

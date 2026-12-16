@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace advancePublicationPhase {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,11 +29,29 @@ export namespace advancePublicationPhase {
       nullable: false;
       type: 'boolean';
     };
+    enteredAt: {
+      displayName: 'EnteredAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    exitedAt: {
+      displayName: 'ExitedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -35,16 +59,16 @@ export namespace advancePublicationPhase {
       nullable: false;
       type: 'string';
     };
-    isComplete: {
-      displayName: 'IsComplete';
+    isCurrent: {
+      displayName: 'IsCurrent';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    phaseId: {
-      displayName: 'PhaseId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     phaseName: {
@@ -53,17 +77,17 @@ export namespace advancePublicationPhase {
       nullable: false;
       type: 'string';
     };
-    retryCount: {
-      displayName: 'RetryCount';
+    phaseOrder: {
+      displayName: 'PhaseOrder';
       multiplicity: false;
       nullable: true;
       type: 'integer';
     };
-    startedAt: {
-      displayName: 'StartedAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,47 +101,47 @@ export namespace advancePublicationPhase {
       nullable: false;
       type: 'string';
     };
-    verdictId: {
-      displayName: 'VerdictId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
   };
 
   /**
-   * Advance the publication pipeline to the next phase after governor gate approval.
+   * Exit the current PublicationPhase and enter the next phase in sequence, subject to governor rule enforcement.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly enteredAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly exitedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isComplete: ActionParam.PrimitiveType<'boolean'>;
+    readonly isCurrent?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly phaseId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly phaseName: ActionParam.PrimitiveType<'string'>;
 
-    readonly retryCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly phaseOrder?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verdictId?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Advance the publication pipeline to the next phase after governor gate approval.
+     * Exit the current PublicationPhase and enter the next phase in sequence, subject to governor rule enforcement.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: advancePublicationPhase.Params,
@@ -132,29 +156,32 @@ export namespace advancePublicationPhase {
 }
 
 /**
- * Advance the publication pipeline to the next phase after governor gate approval.
+ * Exit the current PublicationPhase and enter the next phase in sequence, subject to governor rule enforcement.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"timestamp">} enteredAt
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} exitedAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isComplete
- * @param {ActionParam.PrimitiveType<"string">} phaseId
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCurrent]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} phaseName
- * @param {ActionParam.PrimitiveType<"integer">} [retryCount]
- * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
+ * @param {ActionParam.PrimitiveType<"integer">} [phaseOrder]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [verdictId]
  */
 export interface advancePublicationPhase extends ActionDefinition<advancePublicationPhase.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'advancePublicationPhase';
-    description: 'Advance the publication pipeline to the next phase after governor gate approval.';
+    description: 'Exit the current PublicationPhase and enter the next phase in sequence, subject to governor rule enforcement.';
     displayName: 'Advance Publication Phase';
     modifiedEntities: {
       PublicationPhase: {
