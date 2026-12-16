@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishVerdict {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    aozoraRecordUri: {
-      displayName: 'AozoraRecordUri';
+    aozoraCollectionUri: {
+      displayName: 'AozoraCollectionUri';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    assessmentId: {
-      displayName: 'AssessmentId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -29,8 +29,14 @@ export namespace publishVerdict {
       nullable: false;
       type: 'timestamp';
     };
-    didSubject: {
-      displayName: 'DidSubject';
+    crossActorDanjo: {
+      displayName: 'CrossActorDanjo';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    didRecord: {
+      displayName: 'DidRecord';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -40,6 +46,12 @@ export namespace publishVerdict {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,11 +65,23 @@ export namespace publishVerdict {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     publishedAt: {
       displayName: 'PublishedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -71,12 +95,6 @@ export namespace publishVerdict {
       nullable: false;
       type: 'string';
     };
-    verdictId: {
-      displayName: 'VerdictId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     verdictLabel: {
       displayName: 'VerdictLabel';
       multiplicity: false;
@@ -86,30 +104,36 @@ export namespace publishVerdict {
   };
 
   /**
-   * Publish a citation-grounded verdict to app-aozora via com.atproto.repo.createRecord.
+   * Create a Verdict record and publish it to app-aozora via com.atproto.repo.createRecord, linking to the originating Claim and SourceAssessment.
    */
   export interface Params {
-    readonly aozoraRecordUri: ActionParam.PrimitiveType<'string'>;
+    readonly aozoraCollectionUri: ActionParam.PrimitiveType<'string'>;
 
-    readonly assessmentId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly didSubject?: ActionParam.PrimitiveType<'string'> | null;
+    readonly crossActorDanjo?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly didRecord?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verdictId: ActionParam.PrimitiveType<'string'>;
 
     readonly verdictLabel: ActionParam.PrimitiveType<'string'>;
   }
@@ -117,7 +141,7 @@ export namespace publishVerdict {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Publish a citation-grounded verdict to app-aozora via com.atproto.repo.createRecord.
+     * Create a Verdict record and publish it to app-aozora via com.atproto.repo.createRecord, linking to the originating Claim and SourceAssessment.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishVerdict.Params,
@@ -132,29 +156,32 @@ export namespace publishVerdict {
 }
 
 /**
- * Publish a citation-grounded verdict to app-aozora via com.atproto.repo.createRecord.
+ * Create a Verdict record and publish it to app-aozora via com.atproto.repo.createRecord, linking to the originating Claim and SourceAssessment.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} aozoraRecordUri
- * @param {ActionParam.PrimitiveType<"string">} [assessmentId]
+ * @param {ActionParam.PrimitiveType<"string">} aozoraCollectionUri
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [didSubject]
+ * @param {ActionParam.PrimitiveType<"boolean">} [crossActorDanjo]
+ * @param {ActionParam.PrimitiveType<"string">} [didRecord]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} verdictId
  * @param {ActionParam.PrimitiveType<"string">} verdictLabel
  */
 export interface publishVerdict extends ActionDefinition<publishVerdict.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishVerdict';
-    description: 'Publish a citation-grounded verdict to app-aozora via com.atproto.repo.createRecord.';
+    description: 'Create a Verdict record and publish it to app-aozora via com.atproto.repo.createRecord, linking to the originating Claim and SourceAssessment.';
     displayName: 'Publish Verdict';
     modifiedEntities: {
       Verdict: {

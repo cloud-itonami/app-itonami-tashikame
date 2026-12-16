@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace enforceGovernorRule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    claimId: {
-      displayName: 'ClaimId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -29,6 +29,12 @@ export namespace enforceGovernorRule {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,32 +47,32 @@ export namespace enforceGovernorRule {
       nullable: false;
       type: 'string';
     };
-    isEnforced: {
-      displayName: 'IsEnforced';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    lastEvaluatedAt: {
-      displayName: 'LastEvaluatedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    phaseId: {
-      displayName: 'PhaseId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    ruleExpression: {
-      displayName: 'RuleExpression';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ruleName: {
+      displayName: 'RuleName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    ruleId: {
-      displayName: 'RuleId';
+    ruleType: {
+      displayName: 'RuleType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -83,49 +89,43 @@ export namespace enforceGovernorRule {
       nullable: false;
       type: 'string';
     };
-    violationCount: {
-      displayName: 'ViolationCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
   };
 
   /**
-   * Evaluate a governor rule against the current pipeline state and record any violations.
+   * Toggle the isActive flag on a GovernorRule to gate or ungate a publication phase transition.
    */
   export interface Params {
-    readonly claimId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEnforced: ActionParam.PrimitiveType<'boolean'>;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastEvaluatedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly phaseId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly ruleExpression: ActionParam.PrimitiveType<'string'>;
+    readonly ruleName: ActionParam.PrimitiveType<'string'>;
 
-    readonly ruleId: ActionParam.PrimitiveType<'string'>;
+    readonly ruleType: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly violationCount?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Evaluate a governor rule against the current pipeline state and record any violations.
+     * Toggle the isActive flag on a GovernorRule to gate or ungate a publication phase transition.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: enforceGovernorRule.Params,
@@ -140,30 +140,30 @@ export namespace enforceGovernorRule {
 }
 
 /**
- * Evaluate a governor rule against the current pipeline state and record any violations.
+ * Toggle the isActive flag on a GovernorRule to gate or ungate a publication phase transition.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [claimId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isEnforced
- * @param {ActionParam.PrimitiveType<"timestamp">} lastEvaluatedAt
- * @param {ActionParam.PrimitiveType<"string">} [phaseId]
- * @param {ActionParam.PrimitiveType<"string">} ruleExpression
- * @param {ActionParam.PrimitiveType<"string">} ruleId
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} ruleName
+ * @param {ActionParam.PrimitiveType<"string">} ruleType
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} [violationCount]
  */
 export interface enforceGovernorRule extends ActionDefinition<enforceGovernorRule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'enforceGovernorRule';
-    description: 'Evaluate a governor rule against the current pipeline state and record any violations.';
+    description: 'Toggle the isActive flag on a GovernorRule to gate or ungate a publication phase transition.';
     displayName: 'Enforce Governor Rule';
     modifiedEntities: {
       GovernorRule: {

@@ -2,7 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SourceAssessment } from './SourceAssessment.js';
-import type { GovernorRule } from './GovernorRule.js';
+import type { Verdict } from './Verdict.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +20,43 @@ import type {
 
 export namespace Claim {
   export type PropertyKeys =
-    | 'claimId'
+    | 'atprotoUri'
+    | 'canonicalTargetId'
     | 'claimText'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'ingestedAt'
     | 'isActive'
+    | 'kawarabanId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sourceChannel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assessments: SourceAssessment.ObjectSet;
-    readonly governorRules: GovernorRule.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceAssessments: SourceAssessment.ObjectSet;
+    readonly verdicts: Verdict.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClaimId'
+     *   display name: 'AtprotoUri'
      */
-    readonly claimId: $PropType['string'];
+    readonly atprotoUri: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,6 +75,12 @@ export namespace Claim {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -84,6 +105,24 @@ export namespace Claim {
      *   display name: 'IsActive'
      */
     readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'KawarabanId'
+     */
+    readonly kawarabanId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,14 +162,14 @@ export interface Claim extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'Claim';
-  primaryKeyApiName: 'claimId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: Claim.ObjectSet;
     props: Claim.Props;
     linksType: Claim.Links;
     strictProps: Claim.StrictProps;
-    requiredProps: 'claimId';
+    requiredProps: 'entityId';
     apiName: 'Claim';
     description: 'A factual assertion ingested from kawaraban news mirror or an ATProto mention, awaiting assessment.';
     displayName: 'Claim';
@@ -141,25 +180,33 @@ export interface Claim extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assessments: $ObjectMetadata.Link<SourceAssessment, true>;
-      governorRules: $ObjectMetadata.Link<GovernorRule, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceAssessments: $ObjectMetadata.Link<SourceAssessment, true>;
+      verdicts: $ObjectMetadata.Link<Verdict, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'claimId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ClaimId'
+       *   display name: 'AtprotoUri'
        */
-      claimId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      atprotoUri: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,6 +225,12 @@ export interface Claim extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,6 +258,24 @@ export interface Claim extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'KawarabanId'
+       */
+      kawarabanId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'SourceChannel'
        */
       sourceChannel: $PropertyDef<'string', 'nullable', 'single'>;
@@ -223,7 +294,7 @@ export interface Claim extends $ObjectTypeDefinition {
     };
     rid: 'ri.Claim';
     status: 'ACTIVE';
-    titleProperty: 'claimId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -233,7 +304,7 @@ export const Claim = {
   type: 'object',
   apiName: 'Claim',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'claimId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.Claim',

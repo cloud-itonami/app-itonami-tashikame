@@ -18,25 +18,34 @@ import type {
 
 export namespace PublicationPhase {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'enteredAt'
+    | 'entityId'
     | 'executionMode'
+    | 'exitedAt'
     | 'governanceStatus'
-    | 'isComplete'
-    | 'phaseId'
+    | 'isCurrent'
+    | 'ontologyVerificationState'
     | 'phaseName'
-    | 'retryCount'
-    | 'startedAt'
+    | 'phaseOrder'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verdictId';
+    | 'validationDigest';
 
   export interface Links {
-    readonly governorRules: GovernorRule.ObjectSet;
-    readonly verdict: $SingleLinkAccessor<Verdict>;
+    readonly enforcingRules: GovernorRule.ObjectSet;
+    readonly phaseVerdict: $SingleLinkAccessor<Verdict>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,9 +61,27 @@ export namespace PublicationPhase {
     /**
      *   property status: active
      *
+     *   display name: 'EnteredAt'
+     */
+    readonly enteredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExitedAt'
+     */
+    readonly exitedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -64,15 +91,15 @@ export namespace PublicationPhase {
     /**
      *   property status: active
      *
-     *   display name: 'IsComplete'
+     *   display name: 'IsCurrent'
      */
-    readonly isComplete: $PropType['boolean'] | undefined;
+    readonly isCurrent: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly phaseId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +109,15 @@ export namespace PublicationPhase {
     /**
      *   property status: active
      *
-     *   display name: 'RetryCount'
+     *   display name: 'PhaseOrder'
      */
-    readonly retryCount: $PropType['integer'] | undefined;
+    readonly phaseOrder: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,12 +130,6 @@ export namespace PublicationPhase {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerdictId'
-     */
-    readonly verdictId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,16 +151,16 @@ export interface PublicationPhase extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PublicationPhase';
-  primaryKeyApiName: 'phaseId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PublicationPhase.ObjectSet;
     props: PublicationPhase.Props;
     linksType: PublicationPhase.Links;
     strictProps: PublicationPhase.StrictProps;
-    requiredProps: 'phaseId';
+    requiredProps: 'entityId';
     apiName: 'PublicationPhase';
-    description: 'A phase in the tashikame publication pipeline tracked by the phase module.';
+    description: 'A phase in the publication pipeline governing the transition from draft to published verdict.';
     displayName: 'Publication Phase';
     icon: {
       type: 'blueprint';
@@ -148,19 +169,25 @@ export interface PublicationPhase extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governorRules: $ObjectMetadata.Link<GovernorRule, true>;
-      verdict: $ObjectMetadata.Link<Verdict, false>;
+      enforcingRules: $ObjectMetadata.Link<GovernorRule, true>;
+      phaseVerdict: $ObjectMetadata.Link<Verdict, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'phaseId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,9 +203,27 @@ export interface PublicationPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EnteredAt'
+       */
+      enteredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExitedAt'
+       */
+      exitedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,15 +233,15 @@ export interface PublicationPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsComplete'
+       *   display name: 'IsCurrent'
        */
-      isComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCurrent: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseId'
+       *   display name: 'OntologyVerificationState'
        */
-      phaseId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +251,15 @@ export interface PublicationPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RetryCount'
+       *   display name: 'PhaseOrder'
        */
-      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      phaseOrder: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,16 +272,10 @@ export interface PublicationPhase extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerdictId'
-       */
-      verdictId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.PublicationPhase';
     status: 'ACTIVE';
-    titleProperty: 'phaseId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +285,7 @@ export const PublicationPhase = {
   type: 'object',
   apiName: 'PublicationPhase',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'phaseId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PublicationPhase',
